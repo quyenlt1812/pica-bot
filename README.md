@@ -1,0 +1,68 @@
+# pica-bot
+
+Scrapes the help-center articles, converts them to clean Markdown, and keeps an
+OpenAI vector store in sync once a day, uploading only what changed.
+
+## Setup
+
+```bash
+cp .env.sample .env          # then set OPENAI_API_KEY
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+```
+
+## Run locally
+
+```bash
+python main.py               # scrape -> articles/*.md -> upload delta
+ARTICLE_LIMIT=30 python main.py   # quick run on 30 articles
+pytest                       # unit tests
+```
+
+Docker (runs once, exits 0):
+
+```bash
+docker build -t pica-bot .
+docker run --rm -e OPENAI_API_KEY=sk-... pica-bot
+```
+
+## How it works
+
+| File | Role |
+|---|---|
+| `scraper.py` | Pages through the public Zendesk Help Center API (398 articles today). |
+| `cleaner.py` | HTML to Markdown. Keeps headings, code blocks, tables, images and relative links. Drops inline styles, scripts, and in-page table-of-contents lists; turns one-cell "note" tables into blockquotes and iframes into links. |
+| `vector_store.py` | Diffs scraped articles against the vector store and uploads the delta. |
+| `main.py` | Entry point; logs `added / updated / skipped / removed / failed` and file + chunk counts. |
+
+Each file is `<id>-<slug>.md` and starts with the title and an `Article URL:` line,
+which is what the assistant cites.
+
+**Delta detection.** Every uploaded file stores `article_id` and the SHA-256 of
+its Markdown as vector-store file attributes. A run lists those attributes and
+compares hashes: missing = added, different = updated (old file deleted, new one
+uploaded), equal = skipped. The vector store is the only state, so the job needs
+no database or disk. A content hash is used instead of `updated_at` because
+Zendesk bumps that field on non-content changes.
+
+**Chunking.** Static strategy, 4096 tokens max with 400 overlap. The median
+article is about 1,260 tokens and 385 of 398 fit in a single chunk, so a
+retrieved chunk is normally the whole article, with its steps in order and its
+`Article URL:` line available for citation. The default 800-token chunks would
+split most articles and leave later chunks without a URL. Chunk counts in the
+log are computed locally with the same tokenizer and parameters.
+
+**Assistant.** Created in the OpenAI Playground with the system prompt from the
+brief and the file-search tool pointed at the `optibot-docs` vector store.
+
+## Daily job
+
+GitHub Actions (`.github/workflows/daily-sync.yml`) builds the Docker image and
+runs it every day at 02:00 UTC. Each run's log, summary and `last-run` artifact
+(Markdown files + `last_run.json`) are here:
+
+- Job logs: <https://github.com/quyenlt1812/pica-bot/actions/workflows/daily-sync.yml>
+
+## Screenshot
+
+![Assistant answering "How do I add a YouTube video?" with cited article URLs](docs/assistant-answer.png)
