@@ -53,7 +53,7 @@ split most articles and leave later chunks without a URL. Chunk counts in the
 log are computed locally with the same tokenizer and parameters.
 
 **Assistant.** Created in the OpenAI Playground with the system prompt from the
-brief and the file-search tool pointed at the `optibot-docs` vector store.
+brief and the file-search tool pointed at the `picabot-docs` vector store.
 
 ## Daily job
 

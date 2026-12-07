@@ -27,7 +27,7 @@ def main() -> int:
 
     limit = int(os.getenv("ARTICLE_LIMIT") or 0) or None
     output_dir = Path(os.getenv("OUTPUT_DIR", "articles"))
-    store_name = os.getenv("VECTOR_STORE_NAME", "optibot-docs")
+    store_name = os.getenv("VECTOR_STORE_NAME", "picabot-docs")
 
     articles = fetch_articles(limit)
     write_markdown(articles, output_dir)
