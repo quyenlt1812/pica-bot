@@ -2,7 +2,7 @@ name: daily-sync
 
 on:
   schedule:
-    - cron: "0 2 * * *" # every day at 02:00 UTC
+    - cron: "17 10 * * *" # every day at 10:17 UTC (17:17 Vietnam)
   workflow_dispatch:
 
 jobs:
@@ -15,10 +15,12 @@ jobs:
       - name: Scrape and upload delta
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          VECTOR_STORE_NAME: ${{ secrets.VECTOR_STORE_NAME || 'picabot-docs' }}
+          ARTICLE_LIMIT: ${{ secrets.ARTICLE_LIMIT }}
         run: |
           mkdir -p out
-          docker run --rm -e OPENAI_API_KEY -e OUTPUT_DIR=/out/articles \
-            -v "$PWD/out:/out" pica-bot
+          docker run --rm -e OPENAI_API_KEY -e VECTOR_STORE_NAME -e ARTICLE_LIMIT \
+            -e OUTPUT_DIR=/out/articles -v "$PWD/out:/out" pica-bot
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           cat out/last_run.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
