@@ -61,7 +61,7 @@ system prompt from the brief and the File search tool attached to the
 
 GitHub Actions (`.github/workflows/daily-sync.yml`) builds the Docker image and
 runs it. A Cloudflare Worker cron (`scheduler/`) dispatches the workflow every
-day at 10:17 UTC, because GitHub's own `schedule` trigger never fired for this
+day at 00:00 UTC (07:00 Vietnam), because GitHub's own `schedule` trigger never fired for this
 repo. Each run's log, summary and `last-run` artifact (Markdown files +
 `last_run.json`) are here:
 
