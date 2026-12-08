@@ -23,7 +23,7 @@ Docker (runs once, exits 0):
 
 ```bash
 docker build -t pica-bot .
-docker run --rm -e OPENAI_API_KEY=sk-... pica-bot
+docker run --rm -e OPENAI_API_KEY=sk-... pica-bot   # API_KEY=... also works
 ```
 
 ## How it works
@@ -34,6 +34,7 @@ docker run --rm -e OPENAI_API_KEY=sk-... pica-bot
 | `cleaner.py` | HTML to Markdown. Keeps headings, code blocks, tables, images and relative links. Drops inline styles, scripts, and in-page table-of-contents lists; turns one-cell "note" tables into blockquotes and iframes into links. |
 | `vector_store.py` | Diffs scraped articles against the vector store and uploads the delta. |
 | `main.py` | Entry point; logs `added / updated / skipped / removed / failed` and file + chunk counts. |
+| `scheduler/worker.js` | Cloudflare Worker cron that starts the daily GitHub Actions run. |
 
 Each file is `<id>-<slug>.md` and starts with the title and an `Article URL:` line,
 which is what the assistant cites.
@@ -65,6 +66,14 @@ repo. Each run's log, summary and `last-run` artifact (Markdown files +
 `last_run.json`) are here:
 
 - Job logs: <https://github.com/quyenlt1812/pica-bot/actions/workflows/daily-sync.yml>
+
+The workflow needs the `OPENAI_API_KEY` repository secret. To redeploy the
+scheduler (the token is a fine-grained GitHub token with Actions read/write on
+this repo):
+
+```bash
+cd scheduler && npx wrangler deploy && npx wrangler secret put GITHUB_TOKEN
+```
 
 ## Screenshot
 
