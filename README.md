@@ -77,17 +77,39 @@ cd scheduler && npx wrangler deploy && npx wrangler secret put GITHUB_TOKEN
 
 ## Demo
 
-What the video shows, and how to reproduce each step:
+Each requirement from the brief, with evidence.
 
-1. **Assistant answers with a cited URL.** Chat Playground, File search on
-   `picabot-docs`, ask "How do I add a YouTube video?".
-2. **One container, runs once, exits 0.**
-   `docker run --rm -e API_KEY=sk-... pica-bot main.py; echo $?`
-3. **Delta only.** A second run logs `skipped=399`. Delete one file from the
-   vector store and run again: `added=1 skipped=398`.
-4. **Daily job.** Open the job logs link above; each run has a log, a JSON
-   summary and the `last-run` artifact.
+**1. Scrape to clean Markdown.** Every article becomes `articles/<id>-<slug>.md`,
+starting with its title and an `Article URL:` line:
 
-## Screenshot
+```text
+# How to Use YouTube with OptiSigns
+
+Article URL: https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns
+```
+
+**2. Docker runs once and exits 0.** Output of
+`docker run --rm -e API_KEY=sk-... pica-bot main.py; echo $?`:
+
+```text
+INFO Scraped 399 articles into articles/
+INFO Using vector store picabot-docs (vs_6b163a7cb7508191aabc2c28464fcaef)
+INFO Sync done: added=0 updated=0 skipped=399 removed=0 failed=0
+INFO Embedded 0 files, ~0 chunks
+0
+```
+
+**3. Upload to the vector store, delta only.** The run above skipped all 399
+articles because their hashes already matched. The files in the store:
+
+![Vector store picabot-docs with the uploaded article files](docs/vector-store.png)
+
+**4. Daily job with logs.** A GitHub Actions run with its JSON summary and the
+`last-run` artifact:
+
+![GitHub Actions run of daily-sync showing the sync summary and artifact](docs/daily-job.png)
+
+**5. Assistant answers with cited URLs.** The system prompt from the brief,
+File search on `picabot-docs`, and the answer ending with its `Article URL:`:
 
 ![Assistant answering "How do I add a YouTube video?" with cited article URLs](docs/assistant-answer.png)
