@@ -75,6 +75,19 @@ this repo):
 cd scheduler && npx wrangler deploy && npx wrangler secret put GITHUB_TOKEN
 ```
 
+## Demo
+
+What the video shows, and how to reproduce each step:
+
+1. **Assistant answers with a cited URL.** Chat Playground, File search on
+   `picabot-docs`, ask "How do I add a YouTube video?".
+2. **One container, runs once, exits 0.**
+   `docker run --rm -e API_KEY=sk-... pica-bot main.py; echo $?`
+3. **Delta only.** A second run logs `skipped=399`. Delete one file from the
+   vector store and run again: `added=1 skipped=398`.
+4. **Daily job.** Open the job logs link above; each run has a log, a JSON
+   summary and the `last-run` artifact.
+
 ## Screenshot
 
 ![Assistant answering "How do I add a YouTube video?" with cited article URLs](docs/assistant-answer.png)
