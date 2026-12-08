@@ -30,7 +30,7 @@ docker run --rm -e OPENAI_API_KEY=sk-... pica-bot
 
 | File | Role |
 |---|---|
-| `scraper.py` | Pages through the public Zendesk Help Center API (398 articles today). |
+| `scraper.py` | Pages through the public Zendesk Help Center API (399 articles today). |
 | `cleaner.py` | HTML to Markdown. Keeps headings, code blocks, tables, images and relative links. Drops inline styles, scripts, and in-page table-of-contents lists; turns one-cell "note" tables into blockquotes and iframes into links. |
 | `vector_store.py` | Diffs scraped articles against the vector store and uploads the delta. |
 | `main.py` | Entry point; logs `added / updated / skipped / removed / failed` and file + chunk counts. |
@@ -46,7 +46,7 @@ no database or disk. A content hash is used instead of `updated_at` because
 Zendesk bumps that field on non-content changes.
 
 **Chunking.** Static strategy, 4096 tokens max with 400 overlap. The median
-article is about 1,260 tokens and 385 of 398 fit in a single chunk, so a
+article is about 1,260 tokens and 385 of 399 fit in a single chunk, so a
 retrieved chunk is normally the whole article, with its steps in order and its
 `Article URL:` line available for citation. The default 800-token chunks would
 split most articles and leave later chunks without a URL. Chunk counts in the
