@@ -52,13 +52,14 @@ retrieved chunk is normally the whole article, with its steps in order and its
 split most articles and leave later chunks without a URL. Chunk counts in the
 log are computed locally with the same tokenizer and parameters.
 
-**Assistant.** Created in the OpenAI Playground with the system prompt from the
-brief and the file-search tool pointed at the `picabot-docs` vector store.
+**Assistant.** Set up in the OpenAI Chat Playground (Responses API) with the
+system prompt from the brief and the File search tool attached to the
+`picabot-docs` vector store.
 
 ## Daily job
 
 GitHub Actions (`.github/workflows/daily-sync.yml`) builds the Docker image and
-runs it every day at 02:00 UTC. Each run's log, summary and `last-run` artifact
+runs it every day at 10:17 UTC. Each run's log, summary and `last-run` artifact
 (Markdown files + `last_run.json`) are here:
 
 - Job logs: <https://github.com/quyenlt1812/pica-bot/actions/workflows/daily-sync.yml>
