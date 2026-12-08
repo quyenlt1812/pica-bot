@@ -18,7 +18,8 @@ log = logging.getLogger("main")
 def main() -> int:
     load_dotenv()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    for noisy in ("httpx", "httpx2", "openai"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
     api_key = os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY")
     if not api_key:
