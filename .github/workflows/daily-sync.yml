@@ -23,7 +23,7 @@ jobs:
             -e OUTPUT_DIR=/out/articles -v "$PWD/out:/out" pica-bot
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           cat out/last_run.json >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          printf '\n```\n' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
