@@ -1,4 +1,5 @@
 name = "pica-bot-scheduler"
+account_id = "5c978ddac84c603aab7ac29e24da0423"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
